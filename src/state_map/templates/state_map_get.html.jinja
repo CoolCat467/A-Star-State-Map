@@ -1,6 +1,6 @@
 {% extends "base.html.jinja" %}
-{% block title %}{{ state_map.title | escape }}{% endblock title %}
-{% block body %}
+{% block title scoped %}{{ state_map.title | escape }}{% endblock title %}
+{% block body scoped %}
 <div class="box">
   {% if state_map.teams|length != 0 %}
   <table>

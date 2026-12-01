@@ -146,13 +146,21 @@ def generate_style_css() -> str:
                 width="fit-content",
             ),
             htmlgen.css(
+                ".center",
+                text_align="center",
+            ),
+            htmlgen.css(
                 "#noticeText",
                 font_size="10px",
                 display="inline-block",
                 white_space="nowrap",
             ),
             htmlgen.css(
-                'input[type="submit"]',
+                (
+                    'input[type="submit"]',
+                    'button[type="submit"]',
+                    ".submit_button",
+                ),
                 border=("1.5px", "solid", "black"),
                 border_radius="4px",
                 padding="0.5rem",
@@ -161,11 +169,82 @@ def generate_style_css() -> str:
                 min_width="min-content",
             ),
             htmlgen.css(
+                (
+                    "a.submit_button",
+                    "a.submit_button:link",
+                    "a.submit_button:visited",
+                    "a.submit_button:hover",
+                    "a.submit_button:active",
+                ),
+                text_decoration="none",
+                color="inherit",
+            ),
+            htmlgen.css(
+                ".user-table",
+                border_collapse="collapse",
+            ),
+            htmlgen.css(
+                (
+                    ".user-table th",
+                    ".user-table td",
+                ),
+                border=("1px", "solid", "black"),
+                padding="8px",
+                text_align="left",
+            ),
+            htmlgen.css(
+                ".user-table th",
+                background="#eee",
+            ),
+            htmlgen.css(
+                ".user-table .submit_button",
+                display="inline-block",
+                margin=0,
+            ),
+            htmlgen.css(
+                ".red-text",
+                color="red",
+            ),
+            htmlgen.css(
+                ".red-border",
+                border=("2px", "solid", "red"),
+            ),
+            htmlgen.css(
+                'button[type="submit"].red-border',
+                border=("2px", "solid", "red"),
+            ),
+            htmlgen.css(
+                ".green-border",
+                border=("2px", "solid", "limegreen"),
+            ),
+            htmlgen.css(
+                'button[type="submit"].green-border',
+                border=("2px", "solid", "limegreen"),
+            ),
+            htmlgen.css(
                 "@media (prefers-color-scheme: dark)",
                 htmlgen.css(
                     "body",
                     background_color="#181818",
                     color="#e0e0e0",
+                ),
+                htmlgen.css(
+                    "a",
+                    color="#8ab4f8",
+                ),
+                htmlgen.css(
+                    "a:visited",
+                    color="#c58af9",
+                ),
+                htmlgen.css(
+                    "a:hover",
+                    color="#aecbfa",
+                    text_decoration="underline",
+                ),
+                htmlgen.css(
+                    "a:focus-visible",
+                    outline="2px solid currentColor",
+                    outline_offset="3px",
                 ),
                 htmlgen.css(
                     ".box",
@@ -186,6 +265,11 @@ def generate_style_css() -> str:
                     ("input:hover", "button:hover"),
                     background_color="#4a4a4a",
                 ),
+                htmlgen.css(
+                    ".user-table th",
+                    background="#333",
+                    color="#f5f5f5",
+                ),
             ),
         ),
     )
@@ -202,7 +286,7 @@ def base_template() -> str:
                 type_="text/css",
                 href="/style.css",
             ),
-            htmlgen.jinja_block("head", scoped=True, block=False),
+            htmlgen.jinja_block("head", scoped=True),
         ),
     )
 
@@ -223,7 +307,6 @@ def base_template() -> str:
                             "body",
                             scoped=True,
                             required=True,
-                            block=False,
                         ),
                     ),
                 ),
@@ -269,25 +352,33 @@ def base_template() -> str:
 
 
 def template(
-    title: str,
-    body: str,
+    body: str | None = None,
     *,
-    head: str = "",
+    title: str | None = None,
+    head: str | None = None,
     lang: str = "en",
+    extends: str = "base",
 ) -> str:
     """Use base HTML Template for application."""
     sections = [
-        htmlgen.jinja_extends("base.html.jinja"),
-        htmlgen.jinja_block("title", title, block=False),
+        htmlgen.jinja_extends(f"{extends}.html.jinja"),
     ]
 
-    if head:
-        sections.append(htmlgen.jinja_block("head", head))
+    if title is not None:
+        sections.append(
+            htmlgen.jinja_block("title", title, block=False, scoped=True),
+        )
+
+    if head is not None:
+        sections.append(htmlgen.jinja_block("head", head, scoped=True))
 
     if lang != "en":
-        sections.append(htmlgen.jinja_block("lang", lang))
+        sections.append(
+            htmlgen.jinja_block("lang", lang, scoped=True, block=False),
+        )
 
-    sections.append(htmlgen.jinja_block("body", body))
+    if body is not None:
+        sections.append(htmlgen.jinja_block("body", body, scoped=True))
 
     return "\n".join(sections)
 
@@ -318,8 +409,8 @@ def generate_error_page() -> str:
     )
     body = htmlgen.contain_in_box(content)
     return template(
-        htmlgen.jinja_expression("page_title"),
         body,
+        title=htmlgen.jinja_expression("page_title | escape"),
     )
 
 
@@ -378,7 +469,7 @@ def generate_root_get() -> str:
         (htmlgen.contain_in_box(create_state_map_form),),
     )
 
-    return template("State Map", html)
+    return template(html, title="State Map")
 
 
 @save_template_as("state_map_get")
@@ -547,7 +638,7 @@ def generate_state_map_get() -> str:
             ),
         ),
     )
-    return template(title, html)
+    return template(html, title=title)
 
 
 def matches_disk_files(new_files: dict[Path, str]) -> bool:

@@ -51,12 +51,15 @@ code {
   margin: 0.5%;
   width: fit-content;
 }
+.center {
+  text-align: center;
+}
 #noticeText {
   font-size: 10px;
   display: inline-block;
   white-space: nowrap;
 }
-input[type="submit"] {
+input[type="submit"], button[type="submit"], .submit_button {
   border: 1.5px solid black;
   border-radius: 4px;
   padding: 0.5rem;
@@ -64,10 +67,58 @@ input[type="submit"] {
   margin-right: 0.5rem;
   min-width: min-content;
 }
+a.submit_button, a.submit_button:link, a.submit_button:visited, a.submit_button:hover, a.submit_button:active {
+  text-decoration: none;
+  color: inherit;
+}
+.user-table {
+  border-collapse: collapse;
+}
+.user-table th, .user-table td {
+  border: 1px solid black;
+  padding: 8px;
+  text-align: left;
+}
+.user-table th {
+  background: #eee;
+}
+.user-table .submit_button {
+  display: inline-block;
+  margin: 0;
+}
+.red-text {
+  color: red;
+}
+.red-border {
+  border: 2px solid red;
+}
+button[type="submit"].red-border {
+  border: 2px solid red;
+}
+.green-border {
+  border: 2px solid limegreen;
+}
+button[type="submit"].green-border {
+  border: 2px solid limegreen;
+}
 @media (prefers-color-scheme: dark) {
   body {
     background-color: #181818;
     color: #e0e0e0;
+  }
+  a {
+    color: #8ab4f8;
+  }
+  a:visited {
+    color: #c58af9;
+  }
+  a:hover {
+    color: #aecbfa;
+    text-decoration: underline;
+  }
+  a:focus-visible {
+    outline: "2px solid currentColor";
+    outline-offset: 3px;
   }
   .box {
     background-color: #1e1e1e;
@@ -83,5 +134,9 @@ input[type="submit"] {
   }
   input:hover, button:hover {
     background-color: #4a4a4a;
+  }
+  .user-table th {
+    background: #333;
+    color: #f5f5f5;
   }
 }
