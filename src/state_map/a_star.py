@@ -168,7 +168,9 @@ class Node2d(Node):
     x: int
     y: int
 
-    def cost_to(self, node: Node2d) -> float:  # noqa: D102
+    def cost_to(self, node: Node) -> float:  # noqa: D102
+        if not isinstance(node, Node2d):
+            raise NotImplementedError()
         return abs(node.x - self.x) + abs(node.y - self.y)
 
 
@@ -186,7 +188,9 @@ def run() -> None:
     a.add_neighbors((b, c, d))
     b.add_neighbor(d)
 
-    print(f"{[n.name for n in map_.a_star(c.name, d.name, h=c.cost_to)] = }")
+    route = map_.a_star(c.name, d.name, h=c.cost_to)
+    assert route is not None
+    print(f"{[n.name for n in route] = }")
 
 
 if __name__ == "__main__":
