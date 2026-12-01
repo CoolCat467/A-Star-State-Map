@@ -125,7 +125,18 @@ async def root_get() -> AsyncIterator[str]:
     """Handle main page GET request."""
     return await stream_template(
         "root_get.html.jinja",
-        state_maps=APP_DATA["state_maps"],
+        states=(
+            (
+                "Nebraska",
+                enumerate(
+                    (
+                        "Kearney",
+                        "Lincoln",
+                        "Gothingbutng",
+                    ),
+                ),
+            ),
+        ),
     )
 
 

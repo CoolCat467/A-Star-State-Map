@@ -323,74 +323,62 @@ def generate_error_page() -> str:
     )
 
 
-def generate_state_map_list() -> str:
-    """Generate radio items for scan devices."""
-    htmlgen.create_link(
-        "/update_scanners",
-        htmlgen.wrap_tag(
-            "button",
-            "Update Devices",
-            block=False,
-        ),
-    )
-
-    title = htmlgen.jinja_expression("state_map.title|escape")
-    count = htmlgen.jinja_expression("state_map.teams|length")
-    link = htmlgen.create_link(
-        "/state_map/" + htmlgen.jinja_expression("uuid"),
-        htmlgen.wrap_tag(
-            "button",
-            f"{title} ({count} teams)",
-            block=False,
-        ),
-    )
-
-    return htmlgen.jinja_bullet_list(
-        ("uuid", "state_map"),
-        "state_maps.items()",
-        link,
-        else_content=htmlgen.wrap_tag(
-            "p",
-            "There are no state_maps currently. Create one below.",
-            block=False,
-        ),
-    )
-
-
 @save_template_as("root_get")
 def generate_root_get() -> str:
     """Generate / (root) GET page."""
-    state_maps_box = htmlgen.contain_in_box(
-        generate_state_map_list(),
-        "Current state_maps",
+    city_options = htmlgen.jinja_for_loop(
+        ("current_city_id", "city_name"),
+        "cities",
+        htmlgen.jinja_option_tag(
+            htmlgen.jinja_expression("current_city_id"),
+            htmlgen.jinja_expression("city_name|escape"),
+            jinja_properties=htmlgen.jinja_if_block(
+                {
+                    "current_city_id == city_id": 'selected="true" ',
+                },
+                block=False,
+            ),
+        ),
     )
 
-    form_content = htmlgen.input_field(
-        "state_map_title",
-        "Title",
-        field_name="title",
-        attrs={
-            "size": 30,
-            "maxlength": 30,
-            "required": True,
-        },
+    state_city_group_options = htmlgen.jinja_for_loop(
+        ("state_name", "cities"),
+        "states",
+        htmlgen.wrap_optgroup(
+            htmlgen.jinja_expression("state_name"),
+            city_options,
+        ),
+    )
+
+    form_content = "\n".join(
+        (
+            htmlgen.wrap_tag(
+                "label",
+                "Start Position",
+                False,
+                for_="city_field",
+            ),
+            htmlgen.wrap_tag(
+                "select",
+                state_city_group_options,
+                id_="city_field",
+                name="city_id",
+            ),
+        ),
     )
 
     create_state_map_form = htmlgen.form(
         "create_state_map",
         form_content,
-        "Create",
-        "Create a New state_map",
+        "Pick",
+        "Search Parameters",
     )
 
     html = "\n".join(
-        (
-            state_maps_box,
-            htmlgen.contain_in_box(create_state_map_form),
-        ),
+        (htmlgen.contain_in_box(create_state_map_form),),
     )
 
-    return template("View / Create state_map", html)
+    return template("State Map", html)
 
 
 @save_template_as("state_map_get")
