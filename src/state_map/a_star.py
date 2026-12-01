@@ -1,13 +1,10 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
-"""TITLE - DESCRIPTION"""
+"""A* Pathfinding."""
 
 # Programmed by CoolCat467
 
 from __future__ import annotations
 
-# TITLE - DESCRIPTION
+# A* Pathfinding
 # Copyright (C) 2026  CoolCat467
 #
 # This program is free software: you can redistribute it and/or modify
@@ -23,25 +20,33 @@ from __future__ import annotations
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https:#www.gnu.org/licenses/>.
 
-__title__ = "TITLE"
+__title__ = "A* Pathfinding"
 __author__ = "CoolCat467"
 __version__ = "0.0.0"
 __license__ = "GNU General Public License Version 3"
 
 
-from typing import NamedTuple
-from collections.abc import Callable
+from typing import TYPE_CHECKING, NamedTuple
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class Node(NamedTuple):
+    """Node data."""
+
     name: str
     neighbors: tuple[Node, ...]
 
     def distance_to(self, node: Node) -> float:
+        """Return the distance to another node."""
         raise NotImplementedError
 
 
-def reconstruct_path(came_from: dict[Node, Node], current: Node) -> list[Node]:
+def reconstruct_path(
+    came_from: dict[Node, Node],
+    current: Node,
+) -> list[Node]:
     """Return path backwards from current to the start."""
     total_path = [current]
     while current in came_from:
@@ -50,16 +55,20 @@ def reconstruct_path(came_from: dict[Node, Node], current: Node) -> list[Node]:
     return total_path
 
 
-def a_star(start: Node, goal: Node, h: Callable[[Node], float]) -> list[Node] | None:
+def a_star(
+    start: Node,
+    goal: Node,
+    h: Callable[[Node], float],
+) -> list[Node] | None:
     """Return a path from start to goal or None on failure.
 
     h is the heuristic function. h(n) estimates the cost to reach goal
     from node n.
     """
     # The set of discovered nodes that may need to be (re-)expanded.
-    
+
     # Initially, only the start node is known.
-    
+
     # This is usually implemented as a min-heap or priority queue rather
     # than a hash-set.
     open_set: set[Node] = {start}
@@ -92,7 +101,9 @@ def a_star(start: Node, goal: Node, h: Callable[[Node], float]) -> list[Node] | 
             # to neighbor
             # tentative_g_score is the distance from start to the
             # neighbor through current
-            tentative_g_score = g_score[current] + current.distance_to(neighbor)
+            tentative_g_score = g_score[current] + current.distance_to(
+                neighbor,
+            )
             if tentative_g_score < g_score[neighbor]:
                 # This path to neighbor is better than any previous one.
                 # Record it!
@@ -108,9 +119,6 @@ def a_star(start: Node, goal: Node, h: Callable[[Node], float]) -> list[Node] | 
 
 def run() -> None:
     """Run program."""
-
-
-
 
 
 if __name__ == "__main__":
