@@ -235,7 +235,7 @@ def test_select_dict_lots_default() -> None:
             {"cat": "0", "fish": "1", "four": "3"},
             default="0",
         )
-        == """<input type="radio" id="name_here_0" name="name_here" value="0" checked="checked">
+        == """<input type="radio" id="name_here_0" name="name_here" value="0" checked="true">
 <label for="name_here_0">cat</label>
 <br>
 <input type="radio" id="name_here_1" name="name_here" value="1">
@@ -377,7 +377,7 @@ def test_form() -> None:
 <form id="form_id" name="form_id" method="post">
   dis content woo
   <br>
-  <input type="submit" id="form_id_submit_button" name="form_id_submit_button" value="hihi">
+  <input type="submit" id="form_id_submit_button" value="hihi">
 </form>"""
     )
 
@@ -388,7 +388,7 @@ def test_form_no_title() -> None:
         == """<form id="form_id" name="form_id" method="post">
   dis content woo
   <br>
-  <input type="submit" id="form_id_submit_button" name="form_id_submit_button" value="hihi">
+  <input type="submit" id="form_id_submit_button" value="hihi">
 </form>"""
     )
 
@@ -613,7 +613,7 @@ def test_jinja_radio_select_default() -> None:
     assert (
         htmlgen.jinja_radio_select("submits", "option_data", "default text")
         == """{% for display, value in option_data.items() %}
-<input {% if value == default text %}checked="checked" {% endif %}type="radio" id="submits_{{ loop.index0 }}" name="submits" value="{{ value }}">
+<input {% if value == default text %}checked="true" {% endif %}type="radio" id="submits_{{ loop.index0 }}" name="submits" value="{{ value }}">
 <label for="submits_{{ loop.index0 }}">{{ display }}</label>
 <br>
 {% endfor %}"""
@@ -754,7 +754,7 @@ def test_jinja_extends_path() -> None:
 
 
 def test_jinja_super_block() -> None:
-    assert htmlgen.jinja_super_block() == "{{ super() }}"
+    assert htmlgen.jinja_super_block() == "{{ super() -}}"
 
 
 def test_jinja_number_plural() -> None:

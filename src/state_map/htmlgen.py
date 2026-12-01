@@ -22,11 +22,10 @@ __title__ = "HTML Generation"
 __author__ = "CoolCat467"
 __license__ = "GNU General Public License Version 3"
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeAlias
 
 if TYPE_CHECKING:  # pragma: nocover
     from collections.abc import Generator, Iterable, Mapping
-    from typing import TypeAlias
 
 
 def indent(level: int, text: str) -> str:
@@ -192,7 +191,11 @@ def template(
     )
 
 
-def contain_in_box(inside: str, name: str | None = None) -> str:
+def contain_in_box(
+    inside: str,
+    name: str | None = None,
+    class_: str = "box",
+) -> str:
     """Contain HTML in a box."""
     if name is not None:
         inside = "\n".join(
@@ -205,7 +208,7 @@ def contain_in_box(inside: str, name: str | None = None) -> str:
     return wrap_tag(
         "div",
         inside,
-        class_="box",
+        class_=class_,
     )
 
 
@@ -248,7 +251,7 @@ def input_field(
     if field_title is not None:
         lines.append(wrap_tag("label", field_title, False, for_=field_id))
     # If label should be before, reverse.
-    if field_type in {"number", "text"}:
+    if field_type in {"number", "text", "date", "password"}:
         return "\n".join(reversed(lines))
     return "\n".join(lines)
 
@@ -289,7 +292,7 @@ def select_dict(
             and "value" in attributes
             and attributes["value"] == default
         ):
-            attributes["checked"] = "checked"
+            attributes["checked"] = "true"
         lines.append(
             input_field(
                 field_id=f"{submit_name}_{count}",
@@ -323,9 +326,25 @@ def bullet_list(values: Iterable[str], **kwargs: TagArg) -> str:
     return wrap_tag("ul", display, block=True, **kwargs)
 
 
-def create_link(reference: str, display: str) -> str:
+def create_link(
+    reference: str,
+    display: str,
+    /,
+    block: bool = False,
+    **kwargs: TagArg,
+) -> str:
     """Create link to reference."""
-    return wrap_tag("a", display, False, href=reference)
+    return wrap_tag("a", display, block=block, href=reference, **kwargs)
+
+
+def create_button(
+    display: str,
+    /,
+    block: bool = False,
+    **kwargs: TagArg,
+) -> str:
+    """Create button."""
+    return wrap_tag("button", display, block=block, **kwargs)
 
 
 def link_list(links: dict[str, str], **kwargs: TagArg) -> str:
@@ -342,6 +361,7 @@ def form(
     contents: str,
     submit_display: str | None = None,
     form_title: str | None = None,
+    form_action: str | None = None,
 ) -> str:
     """Return an HTML form.
 
@@ -356,6 +376,7 @@ def form(
         contents: Contents of the form, including input fields, text, and or other HTML elements.
         submit_display: Text to display on the submit button for the form.
         form_title: Optional title of the form.
+        form_action: Address to post to.
 
     Returns:
     -------
@@ -369,25 +390,175 @@ def form(
     """
     html = contents
     if submit_display is not None:
-        submit = input_field(
-            f"{form_id}_submit_button",
-            None,
-            field_type="submit",
-            attrs={
-                "value": submit_display,
-            },
+        submit = tag(
+            "input",
+            type_="submit",
+            id_=f"{form_id}_submit_button",
+            value=submit_display,
         )
         html += f"\n<br>\n{submit}"
     title = ""
     if form_title is not None:
         title = wrap_tag("b", form_title, block=False) + "\n"
+    kwargs = {
+        "id": form_id,
+        "name": form_id,
+        "method": "post",
+    }
+    if form_action is not None:
+        kwargs["action"] = form_action
     return title + wrap_tag(
         "form",
         html,
         True,
-        id_=form_id,
-        name=form_id,
-        method="post",
+        **kwargs,
+    )
+
+
+def wrap_optgroup(label: str, content: str, disabled: bool = False) -> str:
+    """Return content wrapped in option group with a given group label."""
+    kwargs = {} if not disabled else {"disabled": True}
+    return wrap_tag("optgroup", content, label=label, **kwargs)
+
+
+def option_tag(
+    value: str,
+    label: str | None = None,
+    selected: bool = False,
+    disabled: bool = False,
+    short_label: str | None = None,
+) -> str:
+    """Return option tag.
+
+    Value specifies the value to be sent to a server.
+    Short label specifies a shorter label for an option (label tag on
+    option).
+    """
+    kwargs: dict[str, str | bool] = {
+        "value": value,
+    }
+    if selected:
+        kwargs["selected"] = True
+    if disabled:
+        kwargs["disabled"] = True
+    if short_label is not None:
+        kwargs["label"] = short_label
+    return wrap_tag("option", label or "", block=False, **kwargs)
+
+
+def table_cell(
+    value: str,
+    /,
+    is_header: bool = False,
+    block: bool = False,
+    **kwargs: TagArg,
+) -> str:
+    """Wrap value in table cell tag."""
+    return wrap_tag("th" if is_header else "td", value, block=block, **kwargs)
+
+
+def table_row(
+    value: str,
+    /,
+    block: bool = True,
+    **kwargs: TagArg,
+) -> str:
+    """Wrap value in table row tag."""
+    return wrap_tag("tr", value, block=block, **kwargs)
+
+
+def table(
+    value: str,
+    /,
+    block: bool = True,
+    **kwargs: TagArg,
+) -> str:
+    """Wrap value in table tag."""
+    return wrap_tag("table", value, block=block, **kwargs)
+
+
+def table_row_elements(
+    elements: Iterable[str],
+    /,
+    is_header: bool = False,
+    cell_block: bool = False,
+    **kwargs: TagArg,
+) -> str:
+    """Return table row from given iterable of elements."""
+    return table_row(
+        "\n".join(
+            table_cell(element, is_header=is_header, block=cell_block)
+            for element in elements
+        ),
+        block=True,
+        **kwargs,
+    )
+
+
+def render_table_rows(
+    rows: Iterable[Iterable[str]],
+    /,
+    first_is_header: bool = True,
+    cell_block: bool = False,
+) -> str:
+    """Return rendered table rows from given iterable of rows."""
+    rendered_rows = []
+    for index, row in enumerate(rows):
+        is_header = first_is_header and not index
+        rendered_rows.append(
+            table_row_elements(
+                row,
+                is_header=is_header,
+                cell_block=cell_block,
+            ),
+        )
+    return "\n".join(rendered_rows)
+
+
+def wrap_select(
+    name: str,
+    label: str,
+    content: str,
+    /,
+    **kwargs: str | int | bool,
+) -> str:
+    """Return a select block with a label.
+
+    id set to given name.
+    kwargs control extra attributes on `select`
+    Select attributes:
+        autofocus (bool):
+            Specifies that the drop-down list should automatically get
+            focus when the page loads
+        disabled (bool):
+            Specifies that a drop-down list should be disabled
+        form (str):
+            Defines which form id the drop-down list belongs to
+        multiple (bool):
+            Specifies that multiple options can be selected at once
+        required (bool):
+            Specifies that the user is required to select a value before
+            submitting the form
+        size (int):
+            Defines the number of visible options in a drop-down list
+    """
+    return "\n".join(
+        (
+            wrap_tag(
+                "label",
+                label,
+                for_=name,
+                block=False,
+            ),
+            wrap_tag(
+                "select",
+                content,
+                id_=name,
+                name=name,
+                block=True,
+                **kwargs,
+            ),
+        ),
     )
 
 
@@ -396,9 +567,15 @@ def jinja_statement(value: str) -> str:
     return f"{{% {value} %}}"
 
 
-def jinja_expression(value: str) -> str:
+def jinja_expression(
+    value: str,
+    strip_whitespace_before: bool = False,
+    strip_whitespace_after: bool = False,
+) -> str:
     """Wrap value in jinja expression block."""
-    return f"{{{{ {value} }}}}"
+    before = "-" if strip_whitespace_before else ""
+    after = "-" if strip_whitespace_after else ""
+    return f"{{{{{before} {value} {after}}}}}"
 
 
 def jinja_comment(value: str) -> str:
@@ -466,7 +643,7 @@ def jinja_if_block(conditions: dict[str, str], block: bool = True) -> str:
 
 def jinja_for_loop(
     results: Iterable[str],
-    iterate: str,
+    iterate: Iterable[object] | str,
     content: str,
     filter_: str | None = None,
     else_content: str | None = None,
@@ -483,6 +660,8 @@ def jinja_for_loop(
     filter_items = ""
     if filter_:
         filter_items = f" if {filter_}"
+    if not isinstance(iterate, str):
+        iterate = "(" + ", ".join(map(repr, iterate)) + ")"
     for_tag = jinja_statement(f"for {result_items} in {iterate}{filter_items}")
     # content = indent(2, content)
     end = jinja_statement("endfor")
@@ -514,6 +693,27 @@ def jinja_arg_tag(
     return f"<{type_}{args}>"
 
 
+def jinja_wrap_tag_arg(
+    type_: str,
+    jinja_properties: Iterable[str],
+    content: str,
+    /,
+    block: bool = True,
+    **kwargs: TagArg,
+) -> str:
+    """Wrap value in HTML tag.
+
+    If block, indent value.
+
+    For properties, make sure jinja expression value ends with a space
+    if tag arguments are to follow.
+    """
+    if block and content:
+        content = f"\n{indent(2, content)}\n"
+    start_tag = jinja_arg_tag(type_, jinja_properties, **kwargs)
+    return f"{start_tag}{content}</{type_}>"
+
+
 def jinja_radio_select(
     submit_name: str,
     options_dict_name: str,
@@ -533,7 +733,7 @@ def jinja_radio_select(
     if default is not None:
         jinja_properties = (
             jinja_if_block(
-                {f"value == {default}": 'checked="checked" '},
+                {f"value == {default}": 'checked="true" '},
                 block=False,
             ),
         )
@@ -631,7 +831,34 @@ def jinja_extends(template_filename: str | Iterable[str]) -> str:
 
 def jinja_super_block() -> str:
     """Return jinja super() expression."""
-    return jinja_expression("super()")
+    return jinja_expression("super()", strip_whitespace_after=True)
+
+
+def jinja_include(
+    templates: str | Iterable[str],
+    ignore_missing: bool = False,
+    no_context: bool = False,
+) -> str:
+    """Return jinja includes statement from given template filenames."""
+    # Using if else instead of ternary because it makes it confusing from
+    # a types perspective and less readable
+    if isinstance(
+        templates,
+        str,
+    ):  # ternary operator instead of if else
+        targets = repr(templates)
+    else:
+        elements = ", ".join(map(repr, templates))
+        targets = f"[{elements}]"
+
+    sections = [targets]
+    if ignore_missing:
+        sections.append("ignore missing")
+    if no_context:
+        sections.append("without context")
+
+    section_data = " ".join(sections)
+    return jinja_statement(f"include {section_data}")
 
 
 def jinja_number_plural(
@@ -654,11 +881,12 @@ def jinja_number_plural(
 
 def jinja_table_row_elements(
     row_results: Iterable[str],
-    row_iterate: str,
+    row_iterate: Iterable[str] | str,
     row_content: str,
     row_filter: str | None = None,
     row_else_content: str | None = None,
     is_header: bool = False,
+    **row_kwargs: TagArg,
 ) -> str:
     """Generate jinja table row for loop block.
 
@@ -674,10 +902,10 @@ def jinja_table_row_elements(
         jinja_for_loop(
             results=row_results,
             iterate=row_iterate,
-            content=wrap_tag(tag_type, row_content, block=False),
+            content=wrap_tag(tag_type, row_content, block=False, **row_kwargs),
             filter_=row_filter,
             else_content=(
-                wrap_tag(tag_type, row_else_content, block=False)
+                wrap_tag(tag_type, row_else_content, block=False, **row_kwargs)
                 if row_else_content
                 else None
             ),
@@ -687,9 +915,10 @@ def jinja_table_row_elements(
 
 def jinja_table_row(
     row_results: Iterable[str],
-    row_iterate: str,
+    row_iterate: Iterable[str] | str,
     row_content: str,
     row_filter: str | None = None,
+    **row_kwargs: TagArg,
 ) -> str:
     """Generate jinja table row for loop block.
 
@@ -702,16 +931,17 @@ def jinja_table_row(
     return jinja_for_loop(
         results=row_results,
         iterate=row_iterate,
-        content=wrap_tag("tr", row_content),
+        content=wrap_tag("tr", row_content, block=True, **row_kwargs),
         filter_=row_filter,
     )
 
 
 def jinja_table(
     caption: str | None = None,
-    header_iterate: str | None = None,
+    header_iterate: Iterable[str] | None = None,
     body: str | None = None,
-    footer_iterate: str | None = None,
+    footer_iterate: Iterable[str] | None = None,
+    **table_kwargs: TagArg,
 ) -> str:
     """Generate jinja table nested for loop blocks."""
     table_contents = []
@@ -743,4 +973,121 @@ def jinja_table(
                 ),
             ),
         )
-    return wrap_tag("table", "\n".join(table_contents))
+    return wrap_tag(
+        "table",
+        "\n".join(table_contents),
+        block=True,
+        **table_kwargs,
+    )
+
+
+def jinja_select_block(
+    name: str,
+    label: str,
+    iterate: str,
+    results: Iterable[str],
+    content: str,
+    option_filter: str | None = None,
+    no_options_content: str | None = None,
+    else_content: str | None = None,
+    **select_kwargs: str | int | bool,
+) -> str:
+    """Return a select block with a label.
+
+    id set to given name.
+    kwargs control extra attributes on `select`
+    Select attributes:
+        autofocus (bool):
+            Specifies that the drop-down list should automatically get
+            focus when the page loads
+        disabled (bool):
+            Specifies that a drop-down list should be disabled
+        form (str):
+            Defines which form id the drop-down list belongs to
+        multiple (bool):
+            Specifies that multiple options can be selected at once
+        required (bool):
+            Specifies that the user is required to select a value before
+            submitting the form
+        size (int):
+            Defines the number of visible options in a drop-down list
+
+    Ends up being something like:
+    for {results} in {iterate} [if {option_filter}]:
+        {content}
+    else: # If no results that matched filter
+        {no_options_content}
+    """
+    return wrap_select(
+        name,
+        label,
+        jinja_for_loop(
+            results,
+            iterate,
+            content,
+            filter_=option_filter,
+            else_content=else_content,
+        ),
+        **select_kwargs,
+    )
+
+
+def jinja_checkbox(
+    value_expression: str,
+    /,
+    jinja_properties: Iterable[str] | None = None,
+    **kwargs: TagArg,
+) -> str:
+    """Return checkbox with its checked state dependent on given expression."""
+    if jinja_properties is None:
+        jinja_properties = ()
+    return jinja_arg_tag(
+        "input",
+        (
+            jinja_if_block(
+                {value_expression: 'checked="true" '},
+                block=False,
+            ),
+            *jinja_properties,
+        ),
+        type_="checkbox",
+        **kwargs,
+    )
+
+
+def jinja_option_tag(
+    value: str,
+    label: str | None = None,
+    selected: bool = False,
+    disabled: bool = False,
+    short_label: str | None = None,
+    /,
+    jinja_properties: Iterable[str] | None = None,
+    **kwargs: TagArg,
+) -> str:
+    """Return option tag.
+
+    Value specifies the value to be sent to a server.
+    Short label specifies a shorter label for an option (label tag on
+    option).
+
+    For properties, make sure jinja expression value ends with a space
+    if tag arguments are to follow.
+    """
+    if jinja_properties is None:
+        jinja_properties = ()
+
+    kwargs["value"] = value
+    if selected:
+        kwargs["selected"] = True
+    if disabled:
+        kwargs["disabled"] = True
+    if short_label is not None:
+        kwargs["label"] = short_label
+    return jinja_wrap_tag_arg(
+        "option",
+        jinja_properties,
+        label or "",
+        block=False,
+        **kwargs,
+    )

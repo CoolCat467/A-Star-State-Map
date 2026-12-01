@@ -26,21 +26,24 @@ __version__ = "0.0.0"
 __license__ = "GNU General Public License Version 3"
 
 
-from typing import TYPE_CHECKING, NamedTuple
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
 
-class Node(NamedTuple):
+@dataclass(slots=True, frozen=True)
+class Node(ABC):
     """Node data."""
 
     name: str
     neighbors: tuple[Node, ...]
 
-    def distance_to(self, node: Node) -> float:
+    @abstractmethod
+    def cost_to(self, node: Node) -> float:
         """Return the distance to another node."""
-        raise NotImplementedError
 
 
 def reconstruct_path(
@@ -101,9 +104,7 @@ def a_star(
             # to neighbor
             # tentative_g_score is the distance from start to the
             # neighbor through current
-            tentative_g_score = g_score[current] + current.distance_to(
-                neighbor,
-            )
+            tentative_g_score = g_score[current] + current.cost_to(neighbor)
             if tentative_g_score < g_score[neighbor]:
                 # This path to neighbor is better than any previous one.
                 # Record it!
