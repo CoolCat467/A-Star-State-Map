@@ -25,12 +25,24 @@ __author__ = "CoolCat467"
 __version__ = "0.0.0"
 __license__ = "GNU General Public License Version 3"
 
-# from cities import state_cities
+
+from typing import TypedDict
 
 import pyroutelib3
 
 
-def get_city_coordinates(cities, city_name: str) -> (float, float):
+class CityInfoDict(TypedDict):
+    """Contains city information."""
+
+    state: str
+    latitude: float
+    longitude: float
+
+
+def get_city_coordinates(
+    cities: dict[str, CityInfoDict],
+    city_name: str,
+) -> tuple[float, float]:
     """Return the given city's coordinates."""
     city_info = cities[city_name]
     return (city_info["latitude"], city_info["latitude"])
