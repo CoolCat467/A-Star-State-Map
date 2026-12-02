@@ -55,7 +55,11 @@ class Map:
         came_from: dict[str, str],
         current: str,
     ) -> list[Node]:
-        """Return path backwards from current to the start."""
+        """Return path backwards from current to the start.
+
+        Adapted from the pseudocode describing this algorithm from
+        Wikipedia https://en.wikipedia.org/wiki/A*_search_algorithm
+        """
         total_path = [self.nodes[current]]
         while current in came_from:
             current = came_from[current]
@@ -72,6 +76,9 @@ class Map:
 
         h is the heuristic function. h(n) estimates the cost to reach goal
         from node n.
+
+        Adapted from the pseudocode describing this algorithm from
+        Wikipedia https://en.wikipedia.org/wiki/A*_search_algorithm
         """
         # The set of discovered nodes that may need to be (re-)expanded.
 
