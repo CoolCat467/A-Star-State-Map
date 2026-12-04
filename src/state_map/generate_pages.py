@@ -455,6 +455,7 @@ def generate_root_get() -> str:
             ),
         ),
     )
+
     end_state_city_group_options = htmlgen.jinja_for_loop(
         ("state_name", "cities"),
         "end_states",
