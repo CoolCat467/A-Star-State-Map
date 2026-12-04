@@ -445,7 +445,7 @@ def generate_root_get() -> str:
         (
             htmlgen.wrap_tag(
                 "label",
-                "Start Position",
+                "City:",
                 False,
                 for_="city_field",
             ),
@@ -462,11 +462,62 @@ def generate_root_get() -> str:
         "create_state_map",
         form_content,
         "Pick",
-        "Search Parameters",
+        "Start Position",
+    )
+
+    end_city_options = htmlgen.jinja_for_loop(
+        ("current_city_id", "city_name"),
+        "cities",
+        htmlgen.jinja_option_tag(
+            htmlgen.jinja_expression("current_city_id"),
+            htmlgen.jinja_expression("city_name|escape"),
+            jinja_properties=htmlgen.jinja_if_block(
+                {
+                    "current_city_id == city_id": 'selected="true" ',
+                },
+                block=False,
+            ),
+        ),
+    )
+
+    end_state_city_group_options = htmlgen.jinja_for_loop(
+        ("state_name", "cities"),
+        "states",
+        htmlgen.wrap_optgroup(
+            htmlgen.jinja_expression("state_name"),
+            end_city_options,
+        ),
+    )
+
+    end_form_content = "\n".join(
+        (
+            htmlgen.wrap_tag(
+                "label",
+                "City:",
+                False,
+                for_="end_city_field",
+            ),
+            htmlgen.wrap_tag(
+                "select",
+                end_state_city_group_options,
+                id_="end_city_field",
+                name="end_city_id",
+            ),
+        ),
+    )
+
+    end_create_state_map_form = htmlgen.form(
+        "end_create_state_map",
+        end_form_content,
+        "Pick",
+        "End Position",
     )
 
     html = "\n".join(
-        (htmlgen.contain_in_box(create_state_map_form),),
+        (
+            htmlgen.contain_in_box(create_state_map_form),
+            htmlgen.contain_in_box(end_create_state_map_form),
+        ),
     )
 
     return template(html, title="State Map")
