@@ -425,7 +425,7 @@ def generate_root_get() -> str:
             htmlgen.jinja_expression("city_name|escape"),
             jinja_properties=htmlgen.jinja_if_block(
                 {
-                    "current_city_id == city_id": 'selected="true" ',
+                    "current_city_id == start_city_id": 'selected="true" ',
                 },
                 block=False,
             ),
@@ -482,7 +482,7 @@ def generate_root_get() -> str:
                 "select",
                 state_city_group_options,
                 id_="city_field",
-                name="city_id",
+                name="start_city_id",
             ),
         ),
     )
@@ -528,7 +528,7 @@ def generate_root_get() -> str:
         all_fields,
         "Pick",
         "Pick Start & End Position",
-        "submit_cities",
+        "/",
     )
 
     html = "\n".join(

@@ -100,10 +100,8 @@ class StateMap:
     """StateMap."""
 
     title: str
-    state: BoardStateEnum = BoardStateEnum.CREATED
-    teams: list[Team] = dataclasses.field(default_factory=list)
-    start_time: float = 0
-    next_team_id: int = 0
+    start_city_id: str
+    end_city_id: str
 
 
 class AppData(TypedDict):
@@ -160,8 +158,9 @@ async def root_post() -> (
     """Handle page POST."""
     multi_dict = await request.form
     data = multi_dict.to_dict()
+    print(data)
 
-    title = data.get("title", "").strip()
+    title = data.get("title", "submit_cities").strip()
 
     max_title_length = 30
 
@@ -185,8 +184,26 @@ async def root_post() -> (
         )
 
     # create state_map
+    start_raw = data.get("city_id")
+    end_raw = data.get("end_city_id")
+
+    if (
+        start_raw is None
+        or start_raw == ""
+        or end_raw is None
+        or end_raw == ""
+    ):
+        start_raw = 0
+        end_raw = 0
+
+    start_city_id = int(start_raw)
+    end_city_id = int(end_raw)
+
     uuid = uuid4()
-    APP_DATA["state_maps"][uuid] = StateMap(title)
+    APP_DATA["state_maps"][uuid] = StateMap(
+        start_city_id=start_city_id,
+        end_city_id=end_city_id,
+    )
 
     return app.redirect(f"/state_map/{uuid}")
 
