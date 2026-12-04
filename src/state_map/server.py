@@ -132,7 +132,19 @@ async def root_get() -> AsyncIterator[str]:
                     (
                         "Kearney",
                         "Lincoln",
-                        "Gothingbutng",
+                        "Gothenburg",
+                    ),
+                ),
+            ),
+        ),
+        end_states=(
+            (
+                "Nebraska",
+                enumerate(
+                    (
+                        "Kearney",
+                        "Lincoln",
+                        "Gothenburg",
                     ),
                 ),
             ),

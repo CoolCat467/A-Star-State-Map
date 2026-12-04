@@ -441,14 +441,42 @@ def generate_root_get() -> str:
         ),
     )
 
-    form_content = "\n".join(
+    end_city_options = htmlgen.jinja_for_loop(
+        ("current_city_id", "city_name"),
+        "cities",
+        htmlgen.jinja_option_tag(
+            htmlgen.jinja_expression("current_city_id"),
+            htmlgen.jinja_expression("city_name|escape"),
+            jinja_properties=htmlgen.jinja_if_block(
+                {
+                    "current_city_id == end_city_id": 'selected="true" ',
+                },
+                block=False,
+            ),
+        ),
+    )
+    end_state_city_group_options = htmlgen.jinja_for_loop(
+        ("state_name", "cities"),
+        "end_states",
+        htmlgen.wrap_optgroup(
+            htmlgen.jinja_expression("state_name"),
+            end_city_options,
+        ),
+    )
+
+    start_form_label = "\n".join(
         (
             htmlgen.wrap_tag(
                 "label",
-                "City:",
-                False,
+                "Start Position:",
+                True,
                 for_="city_field",
             ),
+        ),
+    )
+
+    start_form_select = "\n".join(
+        (
             htmlgen.wrap_tag(
                 "select",
                 state_city_group_options,
@@ -458,45 +486,19 @@ def generate_root_get() -> str:
         ),
     )
 
-    create_state_map_form = htmlgen.form(
-        "create_state_map",
-        form_content,
-        "Pick",
-        "Start Position",
-    )
-
-    end_city_options = htmlgen.jinja_for_loop(
-        ("current_city_id", "city_name"),
-        "cities",
-        htmlgen.jinja_option_tag(
-            htmlgen.jinja_expression("current_city_id"),
-            htmlgen.jinja_expression("city_name|escape"),
-            jinja_properties=htmlgen.jinja_if_block(
-                {
-                    "current_city_id == city_id": 'selected="true" ',
-                },
-                block=False,
-            ),
-        ),
-    )
-
-    end_state_city_group_options = htmlgen.jinja_for_loop(
-        ("state_name", "cities"),
-        "states",
-        htmlgen.wrap_optgroup(
-            htmlgen.jinja_expression("state_name"),
-            end_city_options,
-        ),
-    )
-
-    end_form_content = "\n".join(
+    end_form_label = "\n".join(
         (
             htmlgen.wrap_tag(
                 "label",
-                "City:",
-                False,
+                "End Position:",
+                True,
                 for_="end_city_field",
             ),
+        ),
+    )
+
+    end_form_select = "\n".join(
+        (
             htmlgen.wrap_tag(
                 "select",
                 end_state_city_group_options,
@@ -506,18 +508,30 @@ def generate_root_get() -> str:
         ),
     )
 
-    end_create_state_map_form = htmlgen.form(
-        "end_create_state_map",
-        end_form_content,
+    start_form = htmlgen.wrap_tag(
+        "div",
+        f"{start_form_label}\n{start_form_select}",
+        True,
+    )
+
+    end_form = htmlgen.wrap_tag(
+        "div",
+        f"{end_form_label}\n{end_form_select}",
+        True,
+    )
+
+    all_fields = f"{start_form}\n{end_form}"
+
+    create_state_map_form = htmlgen.form(
+        "create_state_map",
+        all_fields,
         "Pick",
-        "End Position",
+        "Pick Start & End Position",
+        "submit_cities",
     )
 
     html = "\n".join(
-        (
-            htmlgen.contain_in_box(create_state_map_form),
-            htmlgen.contain_in_box(end_create_state_map_form),
-        ),
+        (htmlgen.contain_in_box(create_state_map_form),),
     )
 
     return template(html, title="State Map")

@@ -2,37 +2,38 @@
 {% block title scoped %}State Map{% endblock title %}
 {% block body scoped %}
 <div class="box">
-  <b>Start Position</b>
-  <form id="create_state_map" name="create_state_map" method="post">
-    <label for="city_field">City:</label>
-    <select id="city_field" name="city_id">
-      {% for state_name, cities in states %}
-      <optgroup label="{{ state_name }}">
-        {% for current_city_id, city_name in cities %}
-        <option {% if current_city_id == city_id %}selected="true" {% endif %}value="{{ current_city_id }}">{{ city_name|escape }}</option>
+  <b>Pick Start & End Position</b>
+  <form id="create_state_map" name="create_state_map" method="post" action="submit_cities">
+    <div>
+      <label for="city_field">
+        Start Position:
+      </label>
+      <select id="city_field" name="city_id">
+        {% for state_name, cities in states %}
+        <optgroup label="{{ state_name }}">
+          {% for current_city_id, city_name in cities %}
+          <option {% if current_city_id == city_id %}selected="true" {% endif %}value="{{ current_city_id }}">{{ city_name|escape }}</option>
+          {% endfor %}
+        </optgroup>
         {% endfor %}
-      </optgroup>
-      {% endfor %}
-    </select>
+      </select>
+    </div>
+    <div>
+      <label for="end_city_field">
+        End Position:
+      </label>
+      <select id="end_city_field" name="end_city_id">
+        {% for state_name, cities in end_states %}
+        <optgroup label="{{ state_name }}">
+          {% for current_city_id, city_name in cities %}
+          <option {% if current_city_id == end_city_id %}selected="true" {% endif %}value="{{ current_city_id }}">{{ city_name|escape }}</option>
+          {% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+    </div>
     <br>
     <input type="submit" id="create_state_map_submit_button" value="Pick">
-  </form>
-</div>
-<div class="box">
-  <b>End Position</b>
-  <form id="end_create_state_map" name="end_create_state_map" method="post">
-    <label for="end_city_field">City:</label>
-    <select id="end_city_field" name="end_city_id">
-      {% for state_name, cities in states %}
-      <optgroup label="{{ state_name }}">
-        {% for current_city_id, city_name in cities %}
-        <option {% if current_city_id == city_id %}selected="true" {% endif %}value="{{ current_city_id }}">{{ city_name|escape }}</option>
-        {% endfor %}
-      </optgroup>
-      {% endfor %}
-    </select>
-    <br>
-    <input type="submit" id="end_create_state_map_submit_button" value="Pick">
   </form>
 </div>
 {% endblock body %}
