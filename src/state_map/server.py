@@ -30,6 +30,7 @@ from collections.abc import (
     AsyncIterator,
     Iterable,
 )
+from dataclasses import dataclass
 from os import makedirs, path
 from typing import TYPE_CHECKING, Final, TypedDict, TypeVar
 
@@ -42,6 +43,8 @@ from quart.templating import stream_template
 from quart_trio import QuartTrio
 
 from state_map.cities_dict import cities_dict
+from state_map.a_star import Map, Node
+from state_map.distance import haversine_earth_distance
 from state_map.server_utils import (
     find_ip,
     get_exception_page,
@@ -72,10 +75,39 @@ MAIN_CONFIG: Final = CONFIG_PATH / "config.toml"
 T = TypeVar("T")
 
 
+def combine_end(data: Iterable[object], final: str = "and") -> str:
+    """Join values of text, and have final with the last one properly."""
+    strings = list(map(str, data))
+    if len(strings) >= 2:
+        strings[-1] = f"{final} {strings[-1]}"
+    if len(strings) > 2:
+        return ", ".join(strings)
+    return " ".join(strings)
+
+
+@dataclass(slots=True, frozen=True)
+class NodeLatLong(Node):
+    """Node with latitude longetude coordinates."""
+
+    lat: float
+    long: float
+
+    @property
+    def latlong(self) -> tuple[float, float]:
+        """Return latitude longetude coordinates of this node."""
+        return self.lat, self.long
+
+    def cost_to(self, node: Node) -> float:  # noqa: D102
+        if not isinstance(node, NodeLatLong):
+            raise NotImplementedError()
+        return haversine_earth_distance(self.latlong, node.latlong)
+
+
 class AppData(TypedDict):
     """Global shared application data."""
 
     states: tuple[tuple[str, tuple[tuple[int, str], ...]]]
+    map_: Map
 
 
 app: Final = QuartTrio(  # pylint: disable=invalid-name
@@ -98,6 +130,7 @@ APP_DATA = AppData(
             ),
         ),
     ),
+    map_=Map(),
 )
 
 
@@ -358,16 +391,6 @@ def run() -> None:
         ip_addr=ip_address,
         hypercorn=hypercorn,
     )
-
-
-def combine_end(data: Iterable[object], final: str = "and") -> str:
-    """Join values of text, and have final with the last one properly."""
-    strings = list(map(str, data))
-    if len(strings) >= 2:
-        strings[-1] = f"{final} {strings[-1]}"
-    if len(strings) > 2:
-        return ", ".join(strings)
-    return " ".join(strings)
 
 
 if __name__ == "__main__":

@@ -147,6 +147,10 @@ class Node(ABC):
     name: str
     neighbor_names: set[str]
 
+    def __post_init__(self) -> None:
+        """Register this node with its map."""
+        self.map_.add_node(self)
+
     @property
     def neighbors(self) -> Iterable[Node]:
         """Return neighbor nodes."""
@@ -190,7 +194,7 @@ def run() -> None:
     c = Node2d(map_, "C", set(), 3, 5)
     d = Node2d(map_, "D", set(), -3, -5)
 
-    map_.add_nodes((a, b, c, d))
+    # map_.add_nodes((a, b, c, d))
 
     a.add_neighbors((b, c, d))
     b.add_neighbor(d)
