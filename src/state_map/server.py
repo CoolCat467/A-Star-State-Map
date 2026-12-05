@@ -41,7 +41,6 @@ from quart import request
 from quart.templating import stream_template
 from quart_trio import QuartTrio
 
-from state_map.elapsed import combine_end
 from state_map.server_utils import (
     find_ip,
     get_exception_page,
@@ -364,6 +363,16 @@ def run() -> None:
         ip_addr=ip_address,
         hypercorn=hypercorn,
     )
+
+
+def combine_end(data: Iterable[object], final: str = "and") -> str:
+    """Join values of text, and have final with the last one properly."""
+    strings = list(map(str, data))
+    if len(strings) >= 2:
+        strings[-1] = f"{final} {strings[-1]}"
+    if len(strings) > 2:
+        return ", ".join(strings)
+    return " ".join(strings)
 
 
 if __name__ == "__main__":
