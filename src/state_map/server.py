@@ -41,6 +41,7 @@ from quart import request
 from quart.templating import stream_template
 from quart_trio import QuartTrio
 
+from state_map.cities_dict import cities_dict
 from state_map.server_utils import (
     find_ip,
     get_exception_page,
@@ -158,13 +159,7 @@ async def root_post() -> (
     start_city_id_numeric = int(start_city_id)
     end_city_id_numeric = int(end_city_id)
 
-    path = [
-        # <b>StatePath</b> for bold state names
-        "data entry 1",
-        "Path data entry 2",
-        "Click to add text",
-        "much waw you made it!!11",
-    ]
+    path = cities_dict
 
     return await stream_template(
         "root_post.html.jinja",
