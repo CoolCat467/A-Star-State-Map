@@ -16,11 +16,12 @@
       </optgroup>
       {% endfor %}
     </select>
+    <br>
     <label for="end_city_field">
       End Position:
     </label>
     <select id="end_city_field" name="end_city_id">
-      {% for state_name, cities in end_states %}
+      {% for state_name, cities in states %}
       <optgroup label="{{ state_name }}">
         {% for current_city_id, city_name in cities %}
         <option {% if current_city_id == end_city_id %}selected="true" {% endif %}value="{{ current_city_id }}">{{ city_name|escape }}</option>

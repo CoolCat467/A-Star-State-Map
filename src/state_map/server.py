@@ -104,23 +104,13 @@ async def root_get() -> AsyncIterator[str]:
         states=(
             (
                 "Nebraska",
-                enumerate(
-                    (
-                        "Kearney",
-                        "Lincoln",
-                        "Gothenburg",
-                    ),
-                ),
-            ),
-        ),
-        end_states=(
-            (
-                "Nebraska",
-                enumerate(
-                    (
-                        "Kearney",
-                        "Lincoln",
-                        "Gothenburg",
+                tuple(
+                    enumerate(
+                        (
+                            "Kearney",
+                            "Lincoln",
+                            "Gothenburg",
+                        ),
                     ),
                 ),
             ),

@@ -458,7 +458,7 @@ def generate_root_get() -> str:
 
     end_state_city_group_options = htmlgen.jinja_for_loop(
         ("state_name", "cities"),
-        "end_states",
+        "states",
         htmlgen.wrap_optgroup(
             htmlgen.jinja_expression("state_name"),
             end_city_options,
@@ -499,7 +499,7 @@ def generate_root_get() -> str:
         ),
     )
 
-    form_content = f"{start_city_field}\n{end_city_field}"
+    form_content = f"{start_city_field}\n<br>\n{end_city_field}"
 
     create_state_map_form = htmlgen.form(
         "create_state_map",
