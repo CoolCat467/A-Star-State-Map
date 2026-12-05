@@ -414,9 +414,9 @@ def generate_error_page() -> str:
     )
 
 
-@save_template_as("root_get")
-def generate_root_get() -> str:
-    """Generate / (root) GET page."""
+@save_template_as("map_parameters_form")
+def generate_map_parameters_form() -> str:
+    """Generate state map form."""
     city_options = htmlgen.jinja_for_loop(
         ("current_city_id", "city_name"),
         "cities",
@@ -501,14 +501,20 @@ def generate_root_get() -> str:
 
     form_content = f"{start_city_field}\n<br>\n{end_city_field}"
 
-    create_state_map_form = htmlgen.form(
-        "create_state_map",
-        form_content,
-        "Submit",
-        "Pick Start & End Position",
+    return htmlgen.contain_in_box(
+        htmlgen.form(
+            "create_state_map",
+            form_content,
+            "Submit",
+            "Pick Start & End Position",
+        ),
     )
 
-    html = htmlgen.contain_in_box(create_state_map_form)
+
+@save_template_as("root_get")
+def generate_root_get() -> str:
+    """Generate / (root) GET page."""
+    html = htmlgen.jinja_include("map_parameters_form.html.jinja")
 
     return template(html, title="State Map")
 
