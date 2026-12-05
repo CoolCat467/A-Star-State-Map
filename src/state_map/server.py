@@ -160,7 +160,8 @@ async def root_post() -> (
     end_city_id_numeric = int(end_city_id)
 
     path = [
-        "Path data entry 1",
+        # <b>StatePath</b> for bold state names
+        "data entry 1",
         "Path data entry 2",
         "Click to add text",
         "much waw you made it!!11",
