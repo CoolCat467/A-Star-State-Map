@@ -1,0 +1,12 @@
+{% extends "base.html.jinja" %}
+{% block title scoped %}State Map{% endblock title %}
+{% block body scoped %}
+{% include 'map_parameters_form.html.jinja' %}
+<div class="box">
+  <ul>
+    {% for path_entry in path %}
+    <li>{{ path_entry }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock body %}

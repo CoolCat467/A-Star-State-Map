@@ -25,7 +25,6 @@ __license__ = "GNU General Public License Version 3"
 
 
 import argparse
-import dataclasses
 import sys
 from collections.abc import (
     AsyncIterator,
@@ -33,7 +32,6 @@ from collections.abc import (
 )
 from os import makedirs, path
 from typing import TYPE_CHECKING, Final, TypedDict, TypeVar
-from uuid import UUID, uuid4
 
 import platformdirs
 import trio
@@ -74,19 +72,10 @@ MAIN_CONFIG: Final = CONFIG_PATH / "config.toml"
 T = TypeVar("T")
 
 
-@dataclasses.dataclass
-class StateMap:
-    """StateMap."""
-
-    start_city_id: int
-    end_city_id: int
-
-
 class AppData(TypedDict):
     """Global shared application data."""
 
     states: tuple[tuple[str, tuple[tuple[int, str], ...]]]
-    state_maps: dict[UUID, StateMap]
 
 
 app: Final = QuartTrio(  # pylint: disable=invalid-name
@@ -95,7 +84,6 @@ app: Final = QuartTrio(  # pylint: disable=invalid-name
     template_folder="templates",
 )
 APP_DATA = AppData(
-    state_maps={},
     states=(
         (
             "Nebraska",
@@ -171,43 +159,20 @@ async def root_post() -> (
     start_city_id_numeric = int(start_city_id)
     end_city_id_numeric = int(end_city_id)
 
-    uuid = uuid4()
-    APP_DATA["state_maps"][uuid] = StateMap(
-        start_city_id=start_city_id_numeric,
-        end_city_id=end_city_id_numeric,
-    )
-
-    return app.redirect(f"/state_map/{uuid}")
-
-
-@app.get("/state_map/<uuid:state_map_uuid>")
-@pretty_exception
-async def state_map_get(
-    state_map_uuid: UUID,
-) -> AsyncIterator[str] | tuple[AsyncIterator[str], int]:
-    """state_map page get handling."""
-    state_map = APP_DATA["state_maps"].get(state_map_uuid)
-
-    if state_map is None:
-        return await get_exception_page(
-            404,
-            "Not Found",
-            "Requested state map not found.",
-            request.url,
-        )
+    path = [
+        "Path data entry 1",
+        "Path data entry 2",
+        "Click to add text",
+        "much waw you made it!!11",
+    ]
 
     return await stream_template(
-        "state_map_get.html.jinja",
-        state_map=state_map,
+        "root_post.html.jinja",
+        states=APP_DATA["states"],
+        start_city_id=start_city_id_numeric,
+        end_city_id=end_city_id_numeric,
+        path=path,
     )
-
-
-def parse_int_or_none(value: str) -> int | None:
-    """Return parsed integer or None."""
-    try:
-        return int(value)
-    except ValueError:
-        return None
 
 
 def run_server(

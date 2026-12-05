@@ -416,7 +416,7 @@ def generate_error_page() -> str:
 
 @save_template_as("map_parameters_form")
 def generate_map_parameters_form() -> str:
-    """Generate state map form."""
+    """Generate map parameters form."""
     city_options = htmlgen.jinja_for_loop(
         ("current_city_id", "city_name"),
         "cities",
@@ -519,74 +519,28 @@ def generate_root_get() -> str:
     return template(html, title="State Map")
 
 
-@save_template_as("state_map_get")
-def generate_state_map_get() -> str:
-    """Generate /state_map GET page."""
-    title = htmlgen.jinja_expression("state_map.title | escape")
-
-    teams_table_body = htmlgen.jinja_table_row(
-        ("team",),
-        "state_map.teams",
-        "\n".join(
-            (
-                htmlgen.wrap_tag(
-                    "td",
-                    htmlgen.jinja_expression("loop.index"),
-                    block=False,
-                ),
-                htmlgen.wrap_tag(
-                    "td",
-                    htmlgen.jinja_expression("team.title|escape"),
-                    block=False,
-                ),
-            ),
+@save_template_as("root_post")
+def generate_root_post() -> str:
+    """Generate / (root) POST page."""
+    list_items = htmlgen.jinja_for_loop(
+        ("path_entry",),
+        "path",
+        htmlgen.wrap_tag(
+            "li",
+            htmlgen.jinja_expression("path_entry"),
+            block=False,
         ),
     )
-
-    teams_table = htmlgen.jinja_table(
-        "Current Teams",
-        header_iterate=("Place", "Team Name"),
-        body=teams_table_body,
-    )
-
-    no_teams = "\n".join(
-        (
-            htmlgen.wrap_tag(
-                "div",
-                "Current Teams",
-                block=False,
-                style="text-align:center",
-            ),
-            htmlgen.wrap_tag(
-                "p",
-                "There are no teams currently. Create one below.",
-                block=False,
-            ),
-        ),
-    )
-
-    teams_display = htmlgen.jinja_if_block(
-        {
-            "state_map.teams|length != 0": teams_table,
-            "": no_teams,
-        },
-    )
+    path_list = htmlgen.wrap_tag("ul", list_items)
 
     html = "\n".join(
         (
-            htmlgen.contain_in_box(teams_display),
-            htmlgen.tag("hr"),
-            htmlgen.create_link(
-                "/",
-                htmlgen.wrap_tag(
-                    "button",
-                    "View / Create state_map",
-                    block=False,
-                ),
-            ),
+            htmlgen.jinja_include("map_parameters_form.html.jinja"),
+            htmlgen.contain_in_box(path_list),
         ),
     )
-    return template(html, title=title)
+
+    return template(html, title="State Map")
 
 
 def matches_disk_files(new_files: dict[Path, str]) -> bool:
