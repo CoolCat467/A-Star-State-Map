@@ -465,29 +465,24 @@ def generate_root_get() -> str:
         ),
     )
 
-    start_form_label = "\n".join(
+    start_city_field = "\n".join(
         (
             htmlgen.wrap_tag(
                 "label",
                 "Start Position:",
                 True,
-                for_="city_field",
+                for_="start_city_field",
             ),
-        ),
-    )
-
-    start_form_select = "\n".join(
-        (
             htmlgen.wrap_tag(
                 "select",
                 state_city_group_options,
-                id_="city_field",
+                id_="start_city_field",
                 name="start_city_id",
             ),
         ),
     )
 
-    end_form_label = "\n".join(
+    end_city_field = "\n".join(
         (
             htmlgen.wrap_tag(
                 "label",
@@ -495,11 +490,6 @@ def generate_root_get() -> str:
                 True,
                 for_="end_city_field",
             ),
-        ),
-    )
-
-    end_form_select = "\n".join(
-        (
             htmlgen.wrap_tag(
                 "select",
                 end_state_city_group_options,
@@ -509,31 +499,16 @@ def generate_root_get() -> str:
         ),
     )
 
-    start_form = htmlgen.wrap_tag(
-        "div",
-        f"{start_form_label}\n{start_form_select}",
-        True,
-    )
-
-    end_form = htmlgen.wrap_tag(
-        "div",
-        f"{end_form_label}\n{end_form_select}",
-        True,
-    )
-
-    all_fields = f"{start_form}\n{end_form}"
+    form_content = f"{start_city_field}\n{end_city_field}"
 
     create_state_map_form = htmlgen.form(
         "create_state_map",
-        all_fields,
-        "Pick",
+        form_content,
+        "Submit",
         "Pick Start & End Position",
-        "/",
     )
 
-    html = "\n".join(
-        (htmlgen.contain_in_box(create_state_map_form),),
-    )
+    html = htmlgen.contain_in_box(create_state_map_form)
 
     return template(html, title="State Map")
 
@@ -542,28 +517,6 @@ def generate_root_get() -> str:
 def generate_state_map_get() -> str:
     """Generate /state_map GET page."""
     title = htmlgen.jinja_expression("state_map.title | escape")
-
-    team_id = htmlgen.jinja_expression("team.id_")
-
-    stop_team_form = htmlgen.form(
-        f"team_{team_id}",
-        "\n".join(
-            (
-                htmlgen.input_field(
-                    "team_stop",
-                    None,
-                    field_type="hidden",
-                    attrs={"value": team_id},
-                ),
-                htmlgen.input_field(
-                    f"submit_{team_id}",
-                    None,
-                    field_type="submit",
-                    attrs={"value": "Stop"},
-                ),
-            ),
-        ),
-    )
 
     teams_table_body = htmlgen.jinja_table_row(
         ("team",),
@@ -580,30 +533,13 @@ def generate_state_map_get() -> str:
                     htmlgen.jinja_expression("team.title|escape"),
                     block=False,
                 ),
-                # htmlgen.wrap_tag("td", htmlgen.jinja_expression("team.complete"), block=False),
-                htmlgen.jinja_if_block(
-                    {
-                        f"state_map.state != {server.BoardStateEnum.CREATED}": htmlgen.wrap_tag(
-                            "td",
-                            htmlgen.jinja_if_block(
-                                {
-                                    "team.complete": htmlgen.jinja_expression(
-                                        "get_elapsed(team.end_time - state_map.start_time)",
-                                    ),
-                                    f"state_map.state == {server.BoardStateEnum.COMPLETED}": "Did not finish",
-                                    "": stop_team_form,
-                                },
-                            ),
-                        ),
-                    },
-                ),
             ),
         ),
     )
 
     teams_table = htmlgen.jinja_table(
         "Current Teams",
-        header_iterate=f"(('Place', 'Team Name') if state_map.state == {server.BoardStateEnum.CREATED} else ('Place', 'Team Name', 'Time'))",
+        header_iterate=("Place", "Team Name"),
         body=teams_table_body,
     )
 
@@ -630,69 +566,9 @@ def generate_state_map_get() -> str:
         },
     )
 
-    create_team_form_content = htmlgen.input_field(
-        "team_title",
-        "Title",
-        attrs={
-            "size": 30,
-            "maxlength": 30,
-            "required": True,
-        },
-    )
-
-    create_team_form = htmlgen.form(
-        "create_team",
-        create_team_form_content,
-        "Create",
-        "Create a New Team",
-    )
-
-    create_team_section = htmlgen.jinja_if_block(
-        {
-            f"state_map.state == {server.BoardStateEnum.CREATED}": htmlgen.contain_in_box(
-                create_team_form,
-            ),
-        },
-    )
-
-    start_timer_form_content = htmlgen.input_field(
-        "start_state_map_timer",
-        None,
-        field_type="hidden",
-        attrs={"value": "true"},
-    )
-
-    start_timer_form = htmlgen.form(
-        "start_timer",
-        start_timer_form_content,
-        "Start Timer",
-    )
-
-    stop_timer_form_content = htmlgen.input_field(
-        "stop_state_map_timer",
-        None,
-        field_type="hidden",
-        attrs={"value": "true"},
-    )
-
-    stop_timer_form = htmlgen.form(
-        "stop_timer",
-        stop_timer_form_content,
-        "Stop Timer",
-    )
-
-    timer_control_section = htmlgen.jinja_if_block(
-        {
-            f"state_map.state == {server.BoardStateEnum.CREATED} and state_map.teams": start_timer_form,
-            f"state_map.state == {server.BoardStateEnum.RUNNING}": stop_timer_form,
-        },
-    )
-
     html = "\n".join(
         (
             htmlgen.contain_in_box(teams_display),
-            create_team_section,
-            timer_control_section,
             htmlgen.tag("hr"),
             htmlgen.create_link(
                 "/",

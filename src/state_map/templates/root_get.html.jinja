@@ -3,37 +3,33 @@
 {% block body scoped %}
 <div class="box">
   <b>Pick Start & End Position</b>
-  <form id="create_state_map" name="create_state_map" method="post" action="/">
-    <div>
-      <label for="city_field">
-        Start Position:
-      </label>
-      <select id="city_field" name="start_city_id">
-        {% for state_name, cities in states %}
-        <optgroup label="{{ state_name }}">
-          {% for current_city_id, city_name in cities %}
-          <option {% if current_city_id == start_city_id %}selected="true" {% endif %}value="{{ current_city_id }}">{{ city_name|escape }}</option>
-          {% endfor %}
-        </optgroup>
+  <form id="create_state_map" name="create_state_map" method="post">
+    <label for="start_city_field">
+      Start Position:
+    </label>
+    <select id="start_city_field" name="start_city_id">
+      {% for state_name, cities in states %}
+      <optgroup label="{{ state_name }}">
+        {% for current_city_id, city_name in cities %}
+        <option {% if current_city_id == start_city_id %}selected="true" {% endif %}value="{{ current_city_id }}">{{ city_name|escape }}</option>
         {% endfor %}
-      </select>
-    </div>
-    <div>
-      <label for="end_city_field">
-        End Position:
-      </label>
-      <select id="end_city_field" name="end_city_id">
-        {% for state_name, cities in end_states %}
-        <optgroup label="{{ state_name }}">
-          {% for current_city_id, city_name in cities %}
-          <option {% if current_city_id == end_city_id %}selected="true" {% endif %}value="{{ current_city_id }}">{{ city_name|escape }}</option>
-          {% endfor %}
-        </optgroup>
+      </optgroup>
+      {% endfor %}
+    </select>
+    <label for="end_city_field">
+      End Position:
+    </label>
+    <select id="end_city_field" name="end_city_id">
+      {% for state_name, cities in end_states %}
+      <optgroup label="{{ state_name }}">
+        {% for current_city_id, city_name in cities %}
+        <option {% if current_city_id == end_city_id %}selected="true" {% endif %}value="{{ current_city_id }}">{{ city_name|escape }}</option>
         {% endfor %}
-      </select>
-    </div>
+      </optgroup>
+      {% endfor %}
+    </select>
     <br>
-    <input type="submit" id="create_state_map_submit_button" value="Pick">
+    <input type="submit" id="create_state_map_submit_button" value="Submit">
   </form>
 </div>
 {% endblock body %}
