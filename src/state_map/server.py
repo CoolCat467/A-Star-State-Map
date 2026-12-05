@@ -43,7 +43,7 @@ from quart import request
 from quart.templating import stream_template
 from quart_trio import QuartTrio
 
-from state_map.elapsed import combine_end, get_elapsed
+from state_map.elapsed import combine_end
 from state_map.server_utils import (
     find_ip,
     get_exception_page,
@@ -85,6 +85,7 @@ class StateMap:
 class AppData(TypedDict):
     """Global shared application data."""
 
+    states: tuple[tuple[str, tuple[tuple[int, str], ...]]]
     state_maps: dict[UUID, StateMap]
 
 
@@ -93,7 +94,23 @@ app: Final = QuartTrio(  # pylint: disable=invalid-name
     static_folder="static",
     template_folder="templates",
 )
-APP_DATA = AppData({"state_maps": {}})
+APP_DATA = AppData(
+    state_maps={},
+    states=(
+        (
+            "Nebraska",
+            tuple(
+                enumerate(
+                    (
+                        "Kearney",
+                        "Lincoln",
+                        "Gothenburg",
+                    ),
+                ),
+            ),
+        ),
+    ),
+)
 
 
 @app.get("/")
@@ -101,20 +118,7 @@ async def root_get() -> AsyncIterator[str]:
     """Handle main page GET request."""
     return await stream_template(
         "root_get.html.jinja",
-        states=(
-            (
-                "Nebraska",
-                tuple(
-                    enumerate(
-                        (
-                            "Kearney",
-                            "Lincoln",
-                            "Gothenburg",
-                        ),
-                    ),
-                ),
-            ),
-        ),
+        states=APP_DATA["states"],
     )
 
 
@@ -196,7 +200,6 @@ async def state_map_get(
     return await stream_template(
         "state_map_get.html.jinja",
         state_map=state_map,
-        get_elapsed=get_elapsed,
     )
 
 
