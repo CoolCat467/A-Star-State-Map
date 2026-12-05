@@ -130,7 +130,6 @@ async def root_post() -> (
     """Handle page POST."""
     multi_dict = await request.form
     data = multi_dict.to_dict()
-    print(data)
 
     # create state_map
     start_city_id = data.get("start_city_id")
@@ -193,7 +192,7 @@ async def state_map_get(
         return await get_exception_page(
             404,
             "Not Found",
-            "Requested state_map not found.",
+            "Requested state map not found.",
             request.url,
         )
 
