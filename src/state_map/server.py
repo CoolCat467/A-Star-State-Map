@@ -42,8 +42,8 @@ from quart import request
 from quart.templating import stream_template
 from quart_trio import QuartTrio
 
-from state_map.cities_dict import cities_dict
 from state_map.a_star import Map, Node
+from state_map.cities_dict import cities_dict
 from state_map.distance import haversine_earth_distance
 from state_map.server_utils import (
     find_ip,
