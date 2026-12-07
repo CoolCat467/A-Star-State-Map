@@ -1,4 +1,4 @@
-﻿city_state,city,state,state_code,lat,lon
+city_state,name,state,state_code,latitude,longitude
 "Caldwell, ID",Caldwell,Idaho,ID,43.6678736,-116.689415
 "Nampa, ID",Nampa,Idaho,ID,43.5780381,-116.5616885
 "Boise, ID",Boise,Idaho,ID,43.6166163,-116.200886

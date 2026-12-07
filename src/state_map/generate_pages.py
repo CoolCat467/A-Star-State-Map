@@ -434,7 +434,7 @@ def generate_map_parameters_form() -> str:
 
     state_city_group_options = htmlgen.jinja_for_loop(
         ("state_name", "cities"),
-        "states",
+        "states.items()",
         htmlgen.wrap_optgroup(
             htmlgen.jinja_expression("state_name"),
             city_options,
@@ -458,7 +458,7 @@ def generate_map_parameters_form() -> str:
 
     end_state_city_group_options = htmlgen.jinja_for_loop(
         ("state_name", "cities"),
-        "states",
+        "states.items()",
         htmlgen.wrap_optgroup(
             htmlgen.jinja_expression("state_name"),
             end_city_options,

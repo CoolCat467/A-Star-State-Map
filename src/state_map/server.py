@@ -43,10 +43,10 @@ from quart.templating import stream_template
 from quart_trio import QuartTrio
 
 from state_map.elapsed import combine_end, get_elapsed
-from state_map.graph import CityNode, Graph, RoadEdge, a_star
-from state_map.read_csv import (
-    read_graph_from_csv,
-    read_states_and_cities_from_csv,
+from state_map.graph import (
+    Edge,
+    Graph,
+    Node,
 )
 from state_map.server_utils import (
     find_ip,
@@ -76,28 +76,11 @@ DATA_PATH: Final = trio.Path(
 MAIN_CONFIG: Final = CONFIG_PATH / "config.toml"
 
 
-def format_result_path(
-    result_path: list[tuple[CityNode, RoadEdge]],
-) -> tuple[list[str], float, int]:
-    """Return a formatted result path from pathfinding results."""
-    total_distance = 0.0
-    total_duration_minutes = 0
-    path = []
-    for index, (_city_node, edge) in enumerate(result_path[:-1]):
-        next_city = result_path[index + 1][0].city
-        total_distance += edge.distance
-        total_duration_minutes += edge.time_in_minutes
-        path.append(
-            f"Take {edge.road_name} until {next_city}",
-        )
-    return path, total_distance, total_duration_minutes
-
-
 class AppData(TypedDict):
     """Global shared application data."""
 
-    states: list[tuple[str, tuple[tuple[int, str], ...]]]
-    city_lookup: dict[str, str]
+    states: dict[str, list[tuple[int, str]]]
+    city_lookup: dict[int, str]
     graph: Graph
 
 
@@ -109,14 +92,13 @@ app: Final = QuartTrio(  # pylint: disable=invalid-name
 PARENT_DIR = Path(__file__).resolve().parent
 CITY_DATA_CSV = PARENT_DIR / "cities.csv"
 ROAD_DATA_CSV = PARENT_DIR / "edges.csv"
-states, city_lookup = read_states_and_cities_from_csv(CITY_DATA_CSV)
-graph = read_graph_from_csv(CITY_DATA_CSV, ROAD_DATA_CSV)
+graph = Graph.read_from_csv(CITY_DATA_CSV, ROAD_DATA_CSV)
 APP_DATA = AppData(
-    states=states,
-    city_lookup=city_lookup,
+    states=graph.get_state_map(),
+    city_lookup=graph.get_city_id_map(),
     graph=graph,
 )
-del states, city_lookup, graph
+del graph
 
 
 @app.get("/")
@@ -126,6 +108,23 @@ async def root_get() -> AsyncIterator[str]:
         "root_get.html.jinja",
         states=APP_DATA["states"],
     )
+
+
+def format_result_path(
+    result_path: list[tuple[Node, Edge]],
+) -> tuple[list[str], float, int]:
+    """Return a formatted result path from pathfinding results."""
+    total_distance = 0.0
+    total_duration_minutes = 0
+    path = []
+    for index, (_city_node, edge) in enumerate(result_path[:-1]):
+        next_city = result_path[index + 1][0].name
+        total_distance += edge.distance_in_miles
+        total_duration_minutes += edge.time_in_minutes
+        path.append(
+            f"Take {edge.name} until {next_city}",
+        )
+    return path, total_distance, total_duration_minutes
 
 
 @app.post("/")
@@ -175,17 +174,23 @@ async def root_post() -> (
     assert isinstance(start_city_id, str)
     assert isinstance(end_city_id, str)
 
-    start_city = APP_DATA["city_lookup"][start_city_id]
-    end_city = APP_DATA["city_lookup"][end_city_id]
+    numeric_start_city_id = int(start_city_id)
+    numeric_end_city_id = int(end_city_id)
 
-    def distance_function(edge: RoadEdge) -> float:
-        return edge.distance
+    city_lookup = APP_DATA["city_lookup"]
+    graph = APP_DATA["graph"]
 
-    def time_function(edge: RoadEdge) -> int:
+    start_city = city_lookup[numeric_start_city_id]
+    end_city = city_lookup[numeric_end_city_id]
+
+    def distance_function(edge: Edge) -> float:
+        return edge.distance_in_miles
+
+    def time_function(edge: Edge) -> int:
         return edge.time_in_minutes
 
-    result = a_star(
-        APP_DATA["graph"],
+    result = await trio.to_thread.run_sync(
+        graph.a_star,
         start_city,
         end_city,
         distance_function if shortest_distance else time_function,
@@ -209,8 +214,8 @@ async def root_post() -> (
     return await stream_template(
         "root_post.html.jinja",
         states=APP_DATA["states"],
-        start_city_id=int(start_city_id),
-        end_city_id=int(end_city_id),
+        start_city_id=numeric_start_city_id,
+        end_city_id=numeric_end_city_id,
         path=path,
     )
 

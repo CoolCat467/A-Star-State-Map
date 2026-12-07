@@ -1,4 +1,4 @@
-﻿city_a,city_b,distance_in_miles,time_in_minutes,road_name
+node_a,node_b,distance_in_miles,time_in_minutes,name
 Caldwell,Nampa,10.6,12,I-84
 Nampa,Boise,20,21,I-84
 Boise,Mountain Home,43.6,43,I-84
@@ -8,7 +8,7 @@ Burley,Pocatello,79.9,75,I-86
 Pocatello,Blackfoot,25.6,29,I-15
 Blackfoot,Idaho Falls,28.1,29,I-15
 Idaho Falls,Rexburg,27.8,28,I-15
-Moutain Home,Idaho Falls,213,207,U-20
+Mountain Home,Idaho Falls,213,207,U-20
 Nampa,Winnemucca,238,229,U-95
 Twin Falls,Elko,163,155,U-93
 Elko,Winnemucca,126,115,I-80
