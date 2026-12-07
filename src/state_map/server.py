@@ -19,7 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 from __future__ import annotations
 
 __title__ = "State Map Webserver"
-__author__ = "CoolCat467"
+__author__ = "CoolCat467, Oscar Hanson, and UltraProcessor"
 __version__ = "0.0.0"
 __license__ = "GNU General Public License Version 3"
 
@@ -118,11 +118,11 @@ def format_result_path(
     total_duration_minutes = 0
     path = []
     for index, (_city_node, edge) in enumerate(result_path[:-1]):
-        next_city = result_path[index + 1][0].name
+        next_node = result_path[index + 1][0]
         total_distance += edge.distance_in_miles
         total_duration_minutes += edge.time_in_minutes
         path.append(
-            f"Take {edge.name} until {next_city}",
+            f"Take {edge.name} to {next_node.name}, {next_node.state}",
         )
     return path, total_distance, total_duration_minutes
 
@@ -141,6 +141,8 @@ async def root_post() -> (
     end_city_id = data.get("end_city_id")
     shortest_distance = "shortest_time" not in data
 
+    city_lookup = APP_DATA["city_lookup"]
+
     errors = []
 
     if not start_city_id:
@@ -153,6 +155,10 @@ async def root_post() -> (
         errors.append(
             "<code>start_city_id</code> field value must be a decimal.",
         )
+    elif int(start_city_id) not in city_lookup:
+        errors.append(
+            "<code>start_city_id</code> field value invalid.",
+        )
 
     if not end_city_id:
         errors.append("Missing <code>end_city_id</code> field.")
@@ -161,6 +167,10 @@ async def root_post() -> (
     elif not end_city_id.isdecimal():
         errors.append(
             "<code>end_city_id</code> field value must be a decimal.",
+        )
+    elif int(end_city_id) not in city_lookup:
+        errors.append(
+            "<code>end_city_id</code> field value invalid.",
         )
 
     if errors:
@@ -177,7 +187,6 @@ async def root_post() -> (
     numeric_start_city_id = int(start_city_id)
     numeric_end_city_id = int(end_city_id)
 
-    city_lookup = APP_DATA["city_lookup"]
     graph = APP_DATA["graph"]
 
     start_city = city_lookup[numeric_start_city_id]
@@ -197,7 +206,7 @@ async def root_post() -> (
     )
 
     if result is None:
-        path = [f"No valid path was found from {start_city} to {end_city}"]
+        path = [f"No known path exists from {start_city} to {end_city}"]
     else:
         path, miles, minutes = format_result_path(result)
 
@@ -205,7 +214,6 @@ async def root_post() -> (
             "Shortest Distance" if shortest_distance else "Shortest Time"
         )
         path.insert(0, f"{type_display} - Start City: {start_city}")
-        path.append(f"End City: {end_city}")
 
         path.append(f"Total distance: {miles:.1f} miles")
         elapsed_time = get_elapsed(minutes * 60) or "0 seconds"

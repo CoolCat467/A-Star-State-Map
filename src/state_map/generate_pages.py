@@ -508,16 +508,16 @@ def generate_map_parameters_form() -> str:
             htmlgen.tag(
                 "input",
                 type_="submit",
-                id_="create_state_map_submit_button",
-                value="Shortest Distance",
-                name="shortest_distance",
+                id_="shortest_time_submit_button",
+                value="Shortest Time",
+                name="shortest_time",
             ),
             htmlgen.tag(
                 "input",
                 type_="submit",
-                id_="create_state_map_submit_button",
-                value="Shortest Time",
-                name="shortest_time",
+                id_="shortest_distance_submit_button",
+                value="Shortest Distance",
+                name="shortest_distance",
             ),
         ),
     )
