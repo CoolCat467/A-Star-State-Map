@@ -36,13 +36,13 @@ from typing import TYPE_CHECKING, Final, TypedDict, TypeVar
 
 import platformdirs
 import trio
-from graph import Graph, a_star
 from hypercorn.config import Config
 from hypercorn.trio import serve
 from quart import request
 from quart.templating import stream_template
 from quart_trio import QuartTrio
 
+from state_map.graph import CityNode, Graph, RoadEdge, a_star
 from state_map.read_csv import (
     read_graph_from_csv,
     read_states_and_cities_from_csv,
@@ -87,9 +87,11 @@ def combine_end(data: Iterable[object], final: str = "and") -> str:
     return " ".join(strings)
 
 
-def format_result_path(result_path) -> list[str]:
+def format_result_path(
+    result_path: list[tuple[CityNode, RoadEdge]],
+) -> list[str]:
     """Return a formatted result path from pathfinding results."""
-    total_distance = 0
+    total_distance = 0.0
     total_duration = 0
     path = [f"Starting at {result_path[0][0].city},"]
     for i in range(len(result_path) - 1):
@@ -111,7 +113,7 @@ def format_result_path(result_path) -> list[str]:
 class AppData(TypedDict):
     """Global shared application data."""
 
-    states: tuple[tuple[str, tuple[tuple[int, str], ...]]]
+    states: list[tuple[str, tuple[tuple[int, str], ...]]]
     city_lookup: dict[str, str]
     graph: Graph
 
@@ -131,6 +133,7 @@ APP_DATA = AppData(
     city_lookup=city_lookup,
     graph=graph,
 )
+del states, city_lookup, graph
 
 
 @app.get("/")
@@ -190,6 +193,7 @@ async def root_post() -> (
 
     start_city = APP_DATA["city_lookup"][start_city_id]
     end_city = APP_DATA["city_lookup"][end_city_id]
+
     result = a_star(
         APP_DATA["graph"],
         start_city,
@@ -197,12 +201,17 @@ async def root_post() -> (
         lambda e: e.distance,
     )
 
+    if result is None:
+        path = [f"No valid path was found from {start_city} to {end_city}"]
+    else:
+        path = format_result_path(result)
+
     return await stream_template(
         "root_post.html.jinja",
         states=APP_DATA["states"],
         start_city_id=int(start_city_id),
         end_city_id=int(end_city_id),
-        path=format_result_path(result),
+        path=path,
     )
 
 
