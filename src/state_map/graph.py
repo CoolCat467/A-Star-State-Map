@@ -110,6 +110,8 @@ def reconstruct_path(
     """
     goal_node = graph.get_node(goal_name)
     assert goal_node is not None
+    if not came_from:
+        return []
     total_path = [(goal_node, came_from[goal_name][1])]
     current_name = goal_name
     while current_name in came_from:

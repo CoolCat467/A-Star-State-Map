@@ -499,14 +499,33 @@ def generate_map_parameters_form() -> str:
         ),
     )
 
-    form_content = f"{start_city_field}\n<br>\n{end_city_field}"
-
+    form_content = "\n".join(
+        (
+            start_city_field,
+            htmlgen.tag("br"),
+            end_city_field,
+            htmlgen.tag("br"),
+            htmlgen.tag(
+                "input",
+                type_="submit",
+                id_="create_state_map_submit_button",
+                value="Shortest Distance",
+                name="shortest_distance",
+            ),
+            htmlgen.tag(
+                "input",
+                type_="submit",
+                id_="create_state_map_submit_button",
+                value="Shortest Time",
+                name="shortest_time",
+            ),
+        ),
+    )
     return htmlgen.contain_in_box(
         htmlgen.form(
             "create_state_map",
             form_content,
-            "Submit",
-            "Pick Start & End Position",
+            form_title="Pick Start & End Position",
         ),
     )
 

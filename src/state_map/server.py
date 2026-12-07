@@ -32,7 +32,7 @@ from collections.abc import (
 )
 from os import makedirs, path
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, TypedDict, TypeVar
+from typing import TYPE_CHECKING, Final, TypedDict
 
 import platformdirs
 import trio
@@ -42,6 +42,7 @@ from quart import request
 from quart.templating import stream_template
 from quart_trio import QuartTrio
 
+from state_map.elapsed import combine_end, get_elapsed
 from state_map.graph import CityNode, Graph, RoadEdge, a_star
 from state_map.read_csv import (
     read_graph_from_csv,
@@ -74,40 +75,22 @@ DATA_PATH: Final = trio.Path(
 )
 MAIN_CONFIG: Final = CONFIG_PATH / "config.toml"
 
-T = TypeVar("T")
-
-
-def combine_end(data: Iterable[object], final: str = "and") -> str:
-    """Join values of text, and have final with the last one properly."""
-    strings = list(map(str, data))
-    if len(strings) >= 2:
-        strings[-1] = f"{final} {strings[-1]}"
-    if len(strings) > 2:
-        return ", ".join(strings)
-    return " ".join(strings)
-
 
 def format_result_path(
     result_path: list[tuple[CityNode, RoadEdge]],
-) -> list[str]:
+) -> tuple[list[str], float, int]:
     """Return a formatted result path from pathfinding results."""
     total_distance = 0.0
-    total_duration = 0
-    path = [f"Starting at {result_path[0][0].city},"]
-    for i in range(len(result_path) - 1):
-        city, edge = result_path[i][0], result_path[i][1]
+    total_duration_minutes = 0
+    path = []
+    for index, (_city_node, edge) in enumerate(result_path[:-1]):
+        next_city = result_path[index + 1][0].city
         total_distance += edge.distance
-        total_duration += edge.time_in_minutes
+        total_duration_minutes += edge.time_in_minutes
         path.append(
-            f"Take {edge.road_name} until {edge.other(city.city)}, then\n",
+            f"Take {edge.road_name} until {next_city}",
         )
-    path.append(
-        f"You have arrived at {result_path[len(result_path) - 1][0].city}.",
-    )
-    path.append(f"Total distance: {total_distance:.1f} miles.")
-    hours, minutes = divmod(total_duration, 60)
-    path.append(f"Total travel time: {hours} h and {minutes} m.")
-    return path
+    return path, total_distance, total_duration_minutes
 
 
 class AppData(TypedDict):
@@ -157,6 +140,7 @@ async def root_post() -> (
     # create state_map
     start_city_id = data.get("start_city_id")
     end_city_id = data.get("end_city_id")
+    shortest_distance = "shortest_time" not in data
 
     errors = []
 
@@ -194,17 +178,33 @@ async def root_post() -> (
     start_city = APP_DATA["city_lookup"][start_city_id]
     end_city = APP_DATA["city_lookup"][end_city_id]
 
+    def distance_function(edge: RoadEdge) -> float:
+        return edge.distance
+
+    def time_function(edge: RoadEdge) -> int:
+        return edge.time_in_minutes
+
     result = a_star(
         APP_DATA["graph"],
         start_city,
         end_city,
-        lambda e: e.distance,
+        distance_function if shortest_distance else time_function,
     )
 
     if result is None:
         path = [f"No valid path was found from {start_city} to {end_city}"]
     else:
-        path = format_result_path(result)
+        path, miles, minutes = format_result_path(result)
+
+        type_display = (
+            "Shortest Distance" if shortest_distance else "Shortest Time"
+        )
+        path.insert(0, f"{type_display} - Start City: {start_city}")
+        path.append(f"End City: {end_city}")
+
+        path.append(f"Total distance: {miles:.1f} miles")
+        elapsed_time = get_elapsed(minutes * 60) or "0 seconds"
+        path.append(f"Total travel time: {elapsed_time}")
 
     return await stream_template(
         "root_post.html.jinja",
