@@ -1,0 +1,38 @@
+﻿city_a,city_b,distance_in_miles,time_in_minutes,road_name
+Caldwell,Nampa,10.6,12,I-84
+Nampa,Boise,20,21,I-84
+Boise,Mountain Home,43.6,43,I-84
+Mountain Home,Twin Falls,85.2,78,I-84
+Twin Falls,Burley,38.1,42,I-84
+Burley,Pocatello,79.9,75,I-86
+Pocatello,Blackfoot,25.6,29,I-15
+Blackfoot,Idaho Falls,28.1,29,I-15
+Idaho Falls,Rexburg,27.8,28,I-15
+Moutain Home,Idaho Falls,213,207,U-20
+Nampa,Winnemucca,238,229,U-95
+Twin Falls,Elko,163,155,U-93
+Elko,Winnemucca,126,115,I-80
+Winnemucca,Fernley,133,118,I-80
+Fernley,Fallon,27.7,31,U-50 ALT
+Fernley,Reno,34.4,35,I-80
+Reno,Carson City,31.6,32,I-580
+Reno,Sacramento,132,135,I-80
+Fallon,Carson City,62,68,U-50
+Carson City,Sacramento,144,158,I-80
+Carson City,Sacramento,133,182,U-50
+Carson City,Stockton,147,181,U-88
+Sacramento,Stockton,48.3,49,I-5
+Sacramento,San Francisco,87.5,84,I-80
+San Francisco,Petaluma,39.2,49,U-101
+Petaluma,Santa Rosa,17.1,20,U-101
+Stockton,Los Angeles,338,325,I-5
+Los Angeles,Oceanside,83.2,76,I-5
+Los Angeles,Riverside,55.6,56,I-10
+San Diego,Oceanside,38.1,36,I-5
+San Diego,Riverside,109,100,I-15
+Riverside,Victorville,57.4,55,I-15
+Victorville,Las Vegas,187,174,I-15
+Las Vegas,Pahrump,63.2,64,S-160
+Las Vegas,Henderson,16.7,18,I-11
+Las Vegas,Mesquite,81.5,71,I-15
+Las Vegas,Elko,430,389,U-93

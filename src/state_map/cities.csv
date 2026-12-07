@@ -1,0 +1,31 @@
+﻿city_state,city,state,state_code,lat,lon
+"Caldwell, ID",Caldwell,Idaho,ID,43.6678736,-116.689415
+"Nampa, ID",Nampa,Idaho,ID,43.5780381,-116.5616885
+"Boise, ID",Boise,Idaho,ID,43.6166163,-116.200886
+"Mountain Home, ID",Mountain Home,Idaho,ID,43.1318937,-115.6939827
+"Twin Falls, ID",Twin Falls,Idaho,ID,42.5558542,-114.4700684
+"Burley, ID",Burley,Idaho,ID,42.5357428,-113.792794
+"Pocatello, ID",Pocatello,Idaho,ID,42.8620287,-112.450627
+"Blackfoot, ID",Blackfoot,Idaho,ID,43.190039,-112.348357
+"Idaho Falls, ID",Idaho Falls,Idaho,ID,43.4909018,-112.0391744
+"Rexburg, ID",Rexburg,Idaho,ID,43.826079,-111.7837279
+"Elko, NV",Elko,Nevada,NV,40.83269,-115.7630942
+"Winnemucca, NV",Winnemucca,Nevada,NV,40.9724295,-117.734802
+"Fallon, NV",Fallon,Nevada,NV,39.4745166,-118.777895
+"Fernley, NV",Fernley,Nevada,NV,39.6078829,-119.2506489
+"Reno, NV",Reno,Nevada,NV,39.5261788,-119.812658
+"Carson City, NV",Carson City,Nevada,NV,39.1663259,-119.7670374
+"Pahrump, NV",Pahrump,Nevada,NV,36.1925194,-115.9758446
+"Las Vegas, NV",Las Vegas,Nevada,NV,36.1674263,-115.1484131
+"Henderson, NV",Henderson,Nevada,NV,36.0319602,-114.9822716
+"Mesquite, NV",Mesquite,Nevada,NV,36.8035642,-114.067141
+"San Diego, CA",San Diego,California,CA,32.7157062,-117.1638284
+"Oceanside, CA",Oceanside,California,CA,33.1958696,-117.379483
+"Riverside, CA",Riverside,California,CA,33.9824949,-117.374238
+"Victorville, CA",Victorville,California,CA,34.5361067,-117.2911565
+"Los Angeles, CA",Los Angeles,California,CA,34.0536909,-118.242766
+"Sacramento, CA",Sacramento,California,CA,38.5810606,-121.493895
+"Santa Rosa, CA",Santa Rosa,California,CA,38.4404925,-122.7141049
+"Petaluma, CA",Petaluma,California,CA,38.2325829,-122.636465
+"San Francisco, CA",San Francisco,California,CA,37.7879363,-122.4075201
+"Stockton, CA",Stockton,California,CA,37.9577016,-121.290779
