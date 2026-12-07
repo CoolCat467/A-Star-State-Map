@@ -26,6 +26,7 @@ __license__ = "GNU General Public License Version 3"
 
 import argparse
 import sys
+import traceback
 from collections.abc import (
     AsyncIterator,
     Iterable,
@@ -116,14 +117,25 @@ def format_result_path(
     """Return a formatted result path from pathfinding results."""
     total_distance = 0.0
     total_duration_minutes = 0
+
     path = []
-    for index, (_city_node, edge) in enumerate(result_path[:-1]):
-        next_node = result_path[index + 1][0]
-        total_distance += edge.distance_in_miles
-        total_duration_minutes += edge.time_in_minutes
+
+    if result_path:
+        node, last_edge = result_path[0]
         path.append(
-            f"Take {edge.name} to {next_node.name}, {next_node.state}",
+            f"Start position: {node.name}, {node.state}",
         )
+
+    for node, edge in result_path[1:]:
+        total_distance += last_edge.distance_in_miles
+        total_duration_minutes += last_edge.time_in_minutes
+
+        path.append(
+            f"Take {last_edge.name} to {node.name}, {node.state}",
+        )
+
+        last_edge = edge
+    path.append("Arrival at destination.")
     return path, total_distance, total_duration_minutes
 
 
@@ -213,7 +225,7 @@ async def root_post() -> (
         type_display = (
             "Shortest Distance" if shortest_distance else "Shortest Time"
         )
-        path.insert(0, f"{type_display} - Start City: {start_city}")
+        path.insert(0, f"Path for {type_display}")
 
         path.append(f"Total distance: {miles:.1f} miles")
         elapsed_time = get_elapsed(minutes * 60) or "0 seconds"
@@ -326,6 +338,7 @@ def run_server(
                 caught = True
                 break
         if not caught:
+            traceback.print_exception(exc)
             raise
 
 
